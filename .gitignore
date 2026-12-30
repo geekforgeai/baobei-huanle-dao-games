@@ -1,0 +1,8 @@
+.env
+.env.*
+.review/
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+宝贝欢乐岛-存档*.json
