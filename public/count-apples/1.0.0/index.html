@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>数苹果 · 宝贝欢乐岛</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{display:grid;place-items:center;font:800 18px/1.3 "PingFang SC","Microsoft YaHei",sans-serif;color:#173954;user-select:none;-webkit-user-select:none}
+button{border:0;cursor:pointer;display:grid;place-items:center;padding:0;color:inherit;background:transparent;font:inherit}
+button:focus-visible{outline:4px solid #225bff;outline-offset:3px}
+button:disabled{cursor:default;opacity:1}
+svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.library{position:absolute;width:0;height:0;overflow:hidden}
+#orchard{position:relative;width:min(99%,152vh);height:min(99%,141vw);display:grid;grid-template-rows:minmax(0,1fr) clamp(53px,min(18vh,22vw),150px);isolation:isolate}
+#scene{position:relative;min-height:0}
+#trunk{position:absolute;width:42%;height:52%;bottom:0;left:29%}
+#crown{position:absolute;inset:0 0 auto;height:79%}
+#leaves{position:absolute;inset:0}
+#fruit{position:absolute;inset:0}
+#friend,#basket{position:absolute;bottom:0;pointer-events:none}
+#friend{width:min(25%,31vh);aspect-ratio:1;left:5%;transform-origin:55% 94%;filter:drop-shadow(0 .65vh .35vh #29591947)}
+#basket{width:min(27%,35vh);aspect-ratio:1.32;right:5%;bottom:1%;filter:drop-shadow(0 .7vh .26vh #2c561442)}
+#basket strong{position:absolute;inset:46% 25% 8%;display:grid;place-items:center;line-height:1;font:1000 min(7.5vw,10vh)/1 ui-rounded,"Arial Rounded MT Bold","Arial Black",sans-serif;color:#893c15;text-shadow:0 2px white}
+.fox-eyes{transform-box:fill-box;transform-origin:center;animation:blink 5.4s infinite}
+.apple{position:absolute;translate:-50% -50%;font-size:var(--diameter);width:max(44px,1em);height:max(44px,1em);border-radius:50%;z-index:2}
+.apple .whole{pointer-events:none;position:relative;display:block;width:1em;height:1em}
+.apple svg{position:absolute;left:0;top:-6%;transform:rotate(var(--tip));filter:drop-shadow(0 .055em .03em #15480478)}
+.apple[aria-pressed=true] svg{filter:drop-shadow(0 .055em .03em #16481780) drop-shadow(0 0 .045em #fff5a1)}
+.apple b{position:absolute;inset:17% 14% 11%;display:grid;place-items:center;font:1000 .51em/1 ui-rounded,"Arial Rounded MT Bold","Arial Black",sans-serif;color:white;text-shadow:0 .05em .02em #8b2616,0 0 .09em #850e19;-webkit-text-stroke:.04em #a01621;paint-order:stroke fill}
+.apple b.double{font-size:.425em}
+.apple[aria-pressed=true] .whole{animation:pluck .36s ease}
+.apple[aria-pressed=true] .seeds{opacity:0}
+.apple:active .whole{transform:scale(.92)}
+.guided{z-index:3}
+.apple.guided .whole:before{content:"";position:absolute;inset:1% 2% 2%;border:.05em solid #ffe43e;box-shadow:0 0 0 .026em white,0 0 .22em .08em #fff26c;background:#fff174;border-radius:50%;animation:pulse 1.25s ease-in-out infinite}
+.apple.guided .whole:after{content:"";width:.16em;height:.16em;position:absolute;top:2%;right:5%;background:white;clip-path:polygon(50% 0,66% 35%,100% 50%,66% 65%,50% 100%,33% 66%,0 50%,35% 35%)}
+.apple.new .whole{animation:arrive .38s backwards cubic-bezier(.3,.9,.5,1.28);animation-delay:var(--delay)}
+#answers{display:flex;align-items:center;justify-content:center;gap:clamp(8px,min(3.2vw,4vh),50px);position:relative;padding:0 1% min(1.6vh,12px);width:100%}
+.choice{position:relative;width:min(24%,24vh);height:87%;border-radius:28% / 39%;background:linear-gradient(#fffdf2 10%,#ffedb6 98%);border:clamp(2px,.56vh,6px) solid #fffef4;box-shadow:inset 0 -.08em #ffda76,0 .095em #e89729,0 .16em #b56520,0 .23em .11em #77401b55;flex:0 1 auto;color:#183c6c;text-shadow:0 .045em white;font:1000 clamp(28px,min(13vw,10.4vh),84px)/1 ui-rounded,"Arial Rounded MT Bold","Arial Black",sans-serif;letter-spacing:-.035em}
+.choice:active{translate:0 .08em;scale:.95}
+.choice.guided{border-color:white;box-shadow:0 0 0 .085em #ffcc0a,0 .15em #c46a10,0 0 .18em .12em #ffec60;background:linear-gradient(#fffc90,#ffdf3a);animation:pulse 1.24s ease-in-out infinite}
+.choice.try{color:#8b411f;background:#ffdbab;animation:shake .42s}
+.choice.yes{color:white;background:linear-gradient(#66df66,#0ca965);border-color:#fdffe7;box-shadow:inset 0 -.06em #049361,0 .12em #05734c,0 0 .28em .08em #f6ff75;text-shadow:0 .04em #087345;animation:pluck .42s}
+.choice.yes:after{content:"";position:absolute;right:-.024em;top:-.21em;height:.28em;width:.15em;border:solid white;border-width:0 .08em .08em 0;rotate:43deg}
+.choice.yes:before{content:"";position:absolute;right:-.28em;top:-.38em;width:.59em;height:.59em;background:#07935c;border:.055em solid white;border-radius:50%}
+.spark{position:absolute;pointer-events:none;z-index:9;width:clamp(9px,3.8vh,36px);aspect-ratio:1;background:#ffe556;clip-path:polygon(50% 0,63% 33%,100% 37%,71% 61%,80% 98%,50% 79%,20% 98%,28% 60%,0 37%,37% 33%);animation:fly .69s ease-out both}
+#orchard.jump #friend{animation:hop .57s ease-in-out}
+#basket.bump{animation:pluck .32s both}
+@keyframes blink{0%,43%,46%,100%{transform:scaleY(1)}44.5%{transform:scaleY(.08)}}
+@keyframes pluck{0%,100%{transform:scale(1)}35%{transform:scale(1.13) rotate(-4deg)}70%{transform:scale(.96)}}
+@keyframes pulse{50%{transform:scale(1.07)}}
+@keyframes hop{35%{transform:translateY(-13%) rotate(-8deg)}70%{transform:scaleY(.92)}}
+@keyframes fly{0%{opacity:0;transform:scale(.2)}24%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(148deg) scale(.8)}}
+@keyframes shake{25%,70%{transform:translateX(-6%)}50%,90%{transform:translateX(6%)}}
+@keyframes arrive{0%{opacity:.6;transform:scale(.6)}}
+.paused *,.paused *:before{animation-play-state:paused!important}
+.still *,.still *:before{animation:none!important}
+@media (prefers-reduced-motion:reduce){*,*:before{animation:none!important}}
+@media(max-aspect-ratio:4/5){
+ #orchard{width:100%}
+ #friend{width:32%;bottom:0;left:3%}
+ #basket{width:32%;right:4%}
+ #basket strong{font-size:9vw}
+ #trunk{width:51%;left:24.5%}
+ #crown{height:81%}
+}
+@media(max-height:210px){
+ #orchard{width:min(100%,230vh);height:100%;grid-template-rows:minmax(0,1fr) 51px}
+ #crown{height:89%}
+ #friend,#basket{width:17%;bottom:1%}
+ #friend{left:-4%} #basket{right:-4%} #basket strong{font-size:6vh}
+ .choice{width:30vh;height:89%;font-size:28px}
+}
+[hidden]{display:none!important}
+body.solo{background:linear-gradient(#18a9fa 0%,#aeecff 43%,#87cc40 43%,#97db34 70%,#6eb929 100%);grid-template-rows:52px minmax(0,1fr) 48px}
+.solo #orchard{max-height:100%;width:min(98vw,calc(151vh - 157px))}
+#toolbar, #message{display:flex;align-items:center;justify-content:center;gap:10px}
+#toolbar button,#message,#toolbar span{border-radius:28px;background:#fffae7;box-shadow:0 3px #d99b48;padding:8px 15px}
+#toolbar button{font-size:16px}
+@media(max-height:480px){.solo{grid-template-rows:40px minmax(0,1fr) 34px!important}.solo #orchard{grid-template-rows:minmax(0,1fr) 51px;width:min(97vw,calc(200vh - 170px))}.solo #friend,.solo #basket{width:20%}.solo #basket strong{font-size:6vh}.solo #toolbar button,.solo #toolbar span,.solo #message{padding:4px 12px;font-size:14px}}
+@media(max-width:360px){#toolbar{gap:6px}#toolbar button,#toolbar span{padding:8px 10px;font-size:14px}}
+#message{font-size:clamp(13px,3vw,18px)}
+</style>
+<body>
+<div id="toolbar" hidden><button id="level">简单</button><span id="progress"></span><button id="reset">重玩</button><button id="hint">提示</button></div>
+<svg class="library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="skin" cx=".34" cy=".24" r=".8">
+ <stop stop-color="#ff9265"/><stop offset=".35" stop-color="#ff4a32"/><stop offset=".64" stop-color="#f21628"/><stop offset=".92" stop-color="#b70725"/><stop offset="1" stop-color="#e22a16"/>
+</radialGradient>
+<radialGradient id="wax" cx=".5" cy="1" r=".7">
+ <stop stop-color="#ff963c"/><stop offset=".42" stop-color="#ff7253" stop-opacity=".6"/><stop offset=".91" stop-color="#ff4841" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="leaf" x2=".15" y2="1"><stop stop-color="#fcff87"/><stop offset=".45" stop-color="#a8df24"/><stop offset="1" stop-color="#399612"/></linearGradient>
+<linearGradient id="twig" x2="1" y2="0"><stop stop-color="#763516"/><stop offset=".6" stop-color="#af5b19"/><stop offset="1" stop-color="#59240d"/></linearGradient>
+<g id="red">
+ <path d="M60 29 C37 14 7 25 7 55 C7 79 21 112 42 112 C52 112 55 109 60 109 C70 109 75 115 88 110 C106 103 116 71 113 51 C109 22 85 15 60 29Z" fill="url(#skin)" stroke="#b22518" stroke-width="1.5"/>
+ <path d="M16 70 Q30 112 57 103 Q84 116 102 80 L103 65 Q26 94 16 70" fill="url(#wax)" opacity=".54"/>
+ <path d="M11 45 Q19 14 59 31 Q97 12 110 44 Q97 19 70 30 Q61 37 46 31 Q24 22 11 45" fill="#ffdfb0" opacity=".77"/>
+ <path d="M47 31 Q60 37 74 29 Q61 44 47 31" fill="#b71113"/>
+ <path d="M57 34 Q56 17 42 9 C39 4 46 0 50 3 Q64 15 63 34" fill="url(#twig)" stroke="#743215" stroke-width="1.3"/>
+ <path d="M60 26 C63 8 80 0 101 4 Q94 31 60 26" fill="url(#leaf)" stroke="#447815" stroke-width="1.4"/>
+ <path d="M61 25 Q75 16 95 8 Q72 15 61 25" fill="#418512"/>
+ <path d="M67 16 Q78 3 96 6" stroke="#ffffaa" opacity=".75" fill="none" stroke-width="2.4" stroke-linecap="round"/>
+ <g class="seeds" fill="#fffbde"><ellipse cx="29" cy="44" rx="6.5" ry="11" transform="rotate(35 29 44)" opacity=".87"/><ellipse cx="21" cy="61" rx="2.6" ry="3.4" opacity=".7"/><circle cx="93" cy="71" r="1.8" opacity=".5"/><circle cx="87" cy="77" r="1.4" opacity=".6"/></g>
+</g>
+<linearGradient id="bark" x2="1" y2="0"><stop stop-color="#753815"/><stop offset=".28" stop-color="#cb7030"/><stop offset=".43" stop-color="#e69447"/><stop offset=".6" stop-color="#c47131"/><stop offset=".77" stop-color="#9a481d"/><stop offset="1" stop-color="#662908"/></linearGradient>
+<linearGradient id="barkShadow" x2="0" y2="1"><stop stop-color="#322704" stop-opacity=".96"/><stop offset=".56" stop-color="#4b2603" stop-opacity=".56"/><stop offset=".86" stop-color="#a84100" stop-opacity="0"/></linearGradient>
+<radialGradient id="shadow"><stop stop-color="#315f14" stop-opacity=".73"/><stop offset="1" stop-color="#236110" stop-opacity="0"/></radialGradient>
+<radialGradient id="bud" cx=".32" cy=".2" r=".82"><stop stop-color="#e2f956"/><stop offset=".44" stop-color="#9dd82a"/><stop offset=".76" stop-color="#62b11d"/><stop offset="1" stop-color="#389220"/></radialGradient>
+<g id="bush"><circle cx="-18" cy="-22" r="19" fill="url(#bud)"/><circle cy="-14" r="18" fill="url(#bud)"/><circle cx="19" cy="-10" r="12" fill="url(#bud)"/></g>
+<g id="flower">
+ <path fill="#fffce9" stroke="#ffdf9e" stroke-width="1" d="M-4 -4 C-16 -24 16 -24 4 -4 C26 -16 22 12 6 3 C22 21 -1 23 0 7 C-7 26 -22 13 -7 2 C-27 7 -18 -16 -4 -4"/>
+ <circle r="6.7" fill="#ffad04"/><circle cy="-2" r="5" fill="#ffdf37"/>
+</g>
+<path id="trunkShape" d="M124 10 Q157 119 101 226 Q93 233 68 239 Q73 253 119 245 Q146 233 166 232 Q156 264 224 249 L254 241 Q284 251 349 242 Q269 222 284 92 Q284 40 338 25Z"/>
+<g id="wood">
+ <ellipse cx="210" cy="237" rx="214" ry="23" fill="url(#shadow)"/>
+ <use href="#bush" transform="translate(334 234) scale(-1.35 1.33)"/>
+ <use href="#trunkShape" fill="url(#bark)" stroke="#823e0f" stroke-width="3"/>
+ <g fill="none" stroke-linecap="round">
+  <path d="M148 128 Q153 210 116 235 M126 229 Q147 200 150 173 M200 105 Q227 201 188 241 M252 130 Q240 206 270 228" stroke="#ffb15e" stroke-width="5"/>
+  <path d="M172 125 Q178 211 149 226 M262 64 Q241 113 282 226 M222 90 Q245 175 223 217 M178 241 Q199 219 196 185" stroke="#8b3714" stroke-width="5" opacity=".55"/>
+  <ellipse cx="192" cy="175" rx="12" ry="21" stroke="#9a4e1e" stroke-width="6"/>
+  <ellipse cx="192" cy="174" rx="4" ry="9" fill="#833814"/>
+ </g>
+ <use href="#trunkShape" fill="url(#barkShadow)"/>
+ <use href="#bush" transform="translate(95 235) scale(1.35)"/>
+ <use href="#bush" transform="translate(302 244) scale(1.1 .93)"/>
+ <use href="#flower" transform="translate(78 210) rotate(-9) scale(.89)"/>
+ <use href="#flower" transform="translate(107 225) scale(.56)"/>
+ <use href="#flower" transform="translate(297 221) scale(.82)"/>
+</g>
+
+<linearGradient id="crownDepth" x2=".08" y2=".99"><stop stop-color="#b4ea35"/><stop offset=".48" stop-color="#58b725"/><stop offset=".82" stop-color="#258a2f"/><stop offset="1" stop-color="#116133"/></linearGradient>
+<radialGradient id="fluff" cx=".43" cy=".26" r=".76"><stop stop-color="#abdf29"/><stop offset=".62" stop-color="#6bc124"/><stop offset=".92" stop-color="#439f27"/><stop offset="1" stop-color="#277c2a"/></radialGradient>
+<radialGradient id="glade" cx=".52" cy=".4" r=".62"><stop stop-color="#9ddb28"/><stop offset=".53" stop-color="#76c72c"/><stop offset=".92" stop-color="#40ac32"/><stop offset="1" stop-color="#238a35"/></radialGradient>
+<linearGradient id="topLight" x2=".12" y2="1"><stop stop-color="#e4ff6c"/><stop offset=".32" stop-color="#ddff68" stop-opacity=".38"/><stop offset="1" stop-color="#92dc20" stop-opacity="0"/></linearGradient>
+<path id="crownShape" d="M34 265 Q3 198 73 160 Q73 92 163 94 Q191 29 293 53 Q339 0 435 25 Q493 -8 567 27 Q658 2 709 55 Q794 36 826 100 Q908 94 904 169 Q981 197 927 276 Q970 349 892 363 Q868 424 795 411 Q760 470 669 443 Q611 494 532 458 Q460 496 376 455 Q273 486 237 429 Q145 452 132 402 Q47 405 59 344 Q-9 327 34 265Z"/>
+<g id="sprig">
+ <path d="M2 20 Q-31 3 -28 -15 Q1 -13 2 20" fill="#4e991b"/>
+ <path d="M1 18 Q-25 1 -28 -15 Q-1 -14 1 18" fill="#cdf242"/>
+ <path d="M5 21 Q5 -13 38 -10 Q28 21 5 21" fill="#548e17"/>
+ <path d="M5 19 Q4 -12 39 -10 Q17 -2 5 19" fill="#bbe84d"/>
+</g>
+<g id="treetop">
+ <use href="#crownShape" fill="#124c24" transform="translate(0 4)"/>
+ <use href="#crownShape" fill="url(#crownDepth)"/>
+ <g fill="url(#fluff)">
+  <ellipse cx="201" cy="333" rx="114" ry="82"/>
+  <ellipse cx="317" cy="373" rx="117" ry="79"/>
+  <ellipse cx="488" cy="365" rx="150" ry="99"/>
+  <ellipse cx="663" cy="357" rx="134" ry="86"/>
+  <ellipse cx="781" cy="330" rx="117" ry="76"/>
+  <ellipse cx="125" cy="252" rx="97" ry="96"/>
+  <ellipse cx="830" cy="243" rx="101" ry="97"/>
+ </g>
+ <path fill="url(#glade)" d="M125 203 Q76 109 183 114 Q229 41 331 86 Q374 26 456 59 Q540 8 620 68 Q698 53 721 111 Q869 90 840 193 Q925 267 815 315 Q803 380 710 360 Q656 429 581 384 Q526 450 424 401 Q333 439 286 382 Q164 390 162 330 Q47 269 125 203"/>
+ <path d="M56 203 Q75 157 129 158 Q117 97 187 106 Q200 56 286 76 Q358 18 427 52 Q478 17 543 38 Q629 25 667 75 Q801 50 810 123 Q893 106 892 205 Q846 171 784 183 Q679 216 597 166 Q476 228 388 176 Q273 219 192 183 Q109 226 56 203" fill="url(#topLight)"/>
+ <g stroke-linecap="round" fill="none" stroke="#ecff98" stroke-width="8" opacity=".67">
+  <path d="M111 117 Q128 106 157 107 M187 84 Q201 62 242 60 M325 47 Q349 27 392 33 M449 36 Q501 9 553 37 M597 32 Q649 23 685 61 M734 68 Q771 63 792 83"/>
+ </g>
+ <g fill="#d9f764" opacity=".55"><circle cx="233" cy="92" r="7"/><circle cx="247" cy="95" r="4"/><circle cx="83" cy="221" r="6"/><circle cx="75" cy="235" r="4"/><circle cx="679" cy="96" r="5"/><circle cx="877" cy="204" r="6"/><circle cx="724" cy="360" r="5"/><circle cx="860" cy="318" r="8"/><circle cx="241" cy="387" r="7"/><circle cx="327" cy="417" r="5"/><circle cx="140" cy="339" r="7"/><circle cx="512" cy="417" r="7"/></g>
+ <g opacity=".52" fill="#4aa41f">
+  <path d="M99 278 Q129 242 172 273 Q130 267 119 300Z"/>
+  <path d="M290 200 Q312 206 342 223 Q332 193 290 200 M337 225 Q349 183 391 190 Q360 218 337 225"/>
+  <path d="M530 226 Q521 192 482 188 Q521 216 530 226 M536 224 Q584 222 588 200 Q548 195 536 224"/>
+  <path d="M790 278 Q776 233 733 249 Q764 258 790 278"/>
+  <path d="M376 370 Q359 336 332 338 Q375 343 376 370"/>
+  <path d="M451 127 Q447 86 410 92 Q449 107 451 127"/>
+ </g>
+ <g opacity=".54">
+  <use href="#sprig" transform="translate(204 225) rotate(35) scale(.68)"/>
+  <use href="#sprig" transform="translate(442 281) rotate(11) scale(.57)"/>
+  <use href="#sprig" transform="translate(669 249) rotate(-29) scale(.78)"/>
+  <use href="#sprig" transform="translate(572 121) rotate(27) scale(.63)"/>
+ </g>
+ <g opacity=".88">
+  <use href="#sprig" transform="translate(101 171) rotate(5)"/>
+  <use href="#sprig" transform="translate(202 104) rotate(-29) scale(.85)"/>
+  <use href="#sprig" transform="translate(423 59) rotate(8) scale(.87)"/>
+  <use href="#sprig" transform="translate(718 94) rotate(26)"/>
+  <use href="#sprig" transform="translate(868 161) rotate(-6) scale(.87)"/>
+  <use href="#sprig" transform="translate(85 306) rotate(-31)"/>
+  <use href="#sprig" transform="translate(299 395) rotate(7) scale(.75)"/>
+  <use href="#sprig" transform="translate(606 416) rotate(-32) scale(1.2)"/>
+  <use href="#sprig" transform="translate(848 325) rotate(42) scale(.8)"/>
+ </g>
+ <use href="#flower" transform="translate(72 186) rotate(-20) scale(.89)"/>
+ <use href="#flower" transform="translate(327 67) scale(.62)"/>
+ <use href="#flower" transform="translate(742 108) rotate(23) scale(.92)"/>
+ <use href="#flower" transform="translate(891 297) scale(.76)"/>
+ <use href="#flower" transform="translate(226 390) rotate(-9) scale(.76)"/>
+ <use href="#flower" transform="translate(620 418) scale(.61)"/>
+</g>
+<linearGradient id="reed" x2="1" y2=".1"><stop stop-color="#bc551d"/><stop offset=".22" stop-color="#ffb632"/><stop offset=".47" stop-color="#ffdb77"/><stop offset=".77" stop-color="#f99d27"/><stop offset="1" stop-color="#ad4814"/></linearGradient>
+<linearGradient id="trim" x2="0" y2="1"><stop stop-color="#ffe698"/><stop offset=".31" stop-color="#ffbd4b"/><stop offset="1" stop-color="#cf6a16"/></linearGradient>
+<g id="wicker" stroke="#9f4413" stroke-width="5" stroke-linecap="round">
+ <ellipse cx="128" cy="181" rx="123" ry="15" fill="url(#shadow)" stroke="none"/>
+ <path d="M44 97 C48 -10 212 -10 216 97" fill="none" stroke-width="24"/>
+ <path d="M44 97 C48 -10 212 -10 216 97" fill="none" stroke="url(#reed)" stroke-width="15"/>
+ <path d="M51 65 Q72 3 151 20" fill="none" stroke="#ffefa8" stroke-width="3"/>
+ <path d="M13 79 Q22 180 56 184 Q129 194 204 184 Q243 169 247 79Z" fill="url(#reed)"/>
+ <path d="M25 121 Q130 132 233 121 M34 149 Q138 160 225 149 M43 98 L61 181 M217 98 L199 181 M75 100 L85 184 M185 100 L176 184" stroke="#b46212" opacity=".72" fill="none"/>
+ <path d="M31 127 Q136 138 231 127 M38 155 Q136 166 223 155 M51 98 L68 176 M223 98 L206 175" stroke="#ffdc7c" fill="none"/>
+ <rect x="6" y="72" width="248" height="27" rx="13" fill="url(#trim)"/>
+ <path d="M21 78 H235" stroke="#fff0ac"/>
+ <rect x="74" y="86" width="112" height="98" rx="35" fill="#fff1c2" stroke="#d87720" stroke-width="6"/>
+ <path d="M82 124 Q82 94 110 94 H151 Q177 94 178 124" fill="none" stroke="white"/>
+ <g stroke="none" transform="translate(225 77) rotate(-25)">
+  <use href="#sprig" transform="scale(.79)"/><use href="#flower" transform="translate(0 7) scale(1.03)"/>
+ </g>
+</g>
+</defs>
+</svg>
+<main id="orchard" aria-label="数苹果">
+ <div id="scene">
+   <svg id="trunk" viewBox="0 0 420 260" aria-hidden="true" preserveAspectRatio="none"><use href="#wood"/></svg>
+   <div id="crown">
+    <svg id="leaves" viewBox="0 0 960 480" aria-hidden="true" preserveAspectRatio="none"><use href="#treetop"/></svg>
+    <div id="fruit" role="group" aria-label="点一下苹果，给它标上数字"></div>
+   </div>
+   <div id="friend" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs>
+    <radialGradient id="fox-orange" cx=".39" cy=".24" r=".77">
+      <stop stop-color="#ffd669"/><stop offset=".39" stop-color="#ffa32c"/><stop offset=".72" stop-color="#f97716"/><stop offset=".91" stop-color="#de4e12"/><stop offset="1" stop-color="#ff9838"/>
+    </radialGradient>
+    <radialGradient id="fox-body" cx=".36" cy=".51" r=".57">
+      <stop stop-color="#ffbf4a"/><stop offset=".7" stop-color="#ff861f"/><stop offset="1" stop-color="#c83e0a"/>
+    </radialGradient>
+    <radialGradient id="fox-cream" cx=".46" cy=".3" r=".77">
+      <stop stop-color="#fff"/><stop offset=".55" stop-color="#fff9df"/><stop offset=".86" stop-color="#ffd797"/><stop offset="1" stop-color="#f9a36b"/>
+    </radialGradient>
+    <radialGradient id="fox-paw" cx=".33" cy=".26" r=".76">
+      <stop stop-color="#ca6f37"/><stop offset=".43" stop-color="#9d4724"/><stop offset=".9" stop-color="#6c2615"/><stop offset="1" stop-color="#89341b"/>
+    </radialGradient>
+    <radialGradient id="fox-pad">
+      <stop stop-color="#ffb495"/><stop offset="1" stop-color="#ee7368"/>
+    </radialGradient>
+    <radialGradient id="fox-ear" cx=".52" cy=".82" r=".83">
+      <stop stop-color="#ffd895"/><stop offset=".66" stop-color="#ff9681"/><stop offset="1" stop-color="#c65347"/>
+    </radialGradient>
+    <radialGradient id="fox-blue" cx=".33" cy=".32" r=".74">
+      <stop stop-color="#9affff"/><stop offset=".25" stop-color="#34d9ff"/><stop offset=".64" stop-color="#0698ed"/><stop offset=".9" stop-color="#0362c3"/><stop offset="1" stop-color="#178cda"/>
+    </radialGradient>
+    <radialGradient id="fox-ink" cx=".47" cy=".37" r=".66">
+      <stop stop-color="#170f20"/><stop offset=".63" stop-color="#321923"/><stop offset=".84" stop-color="#64302c"/><stop offset="1" stop-color="#260c18"/>
+    </radialGradient>
+    <radialGradient id="fox-blush">
+      <stop stop-color="#ff8473"/><stop offset=".54" stop-color="#ff9473" stop-opacity=".9"/><stop offset="1" stop-color="#ff956c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#fox-orange)" d="M112 183C53 192 93 119 39 107Q23 104 12 91C5 84 4 113 11 129C3 119 1 129 8 152Q11 162 18 168C9 163 8 172 23 191C42 217 89 231 114 211Z"/>
+  <path fill="url(#fox-cream)" d="M69 127C61 113 52 109 39 107Q23 104 12 91C5 84 4 113 11 129C3 119 1 129 8 152Q11 162 18 168C9 163 8 172 23 191Q30 171 45 167Q38 162 29 163Q41 147 60 146Q54 138 46 137Q52 130 69 127"/>
+  <path d="M12 101Q15 119 30 121M11 136Q16 147 24 150" stroke="#fff" stroke-width="5" opacity=".73" stroke-linecap="round" fill="none"/>
+  <path fill="#a8320c" opacity=".32" d="M32 194Q63 211 70 157Q76 189 105 184L105 209Q65 229 32 194Z"/>
+  <path fill="url(#fox-body)" d="M99 132C90 152 80 177 87 206L112 216L127 211L145 213L171 205C177 179 163 145 152 129Z"/>
+  <path fill="url(#fox-cream)" d="M133 149Q157 145 162 182Q165 205 142 207Q111 209 111 184Q111 162 133 149Z"/>
+  <path fill="url(#fox-paw)" d="M86 195C73 206 76 224 94 226Q127 229 119 210C114 200 107 202 104 197Z"/>
+  <path fill="url(#fox-paw)" d="M142 202C128 218 137 229 157 226C187 226 183 204 170 201Q158 194 142 202Z"/>
+  <path d="M87 213Q90 207 97 209M146 212Q149 207 156 208" stroke="#ef9b4d" stroke-width="3" opacity=".7" fill="none" stroke-linecap="round"/>
+  <path fill="url(#fox-orange)" d="M105 149Q91 137 75 165Q60 193 82 196C91 197 107 178 111 169Q117 158 105 149Z"/>
+  <path fill="url(#fox-paw)" d="M74 170C69 172 64 194 79 197Q90 201 99 184C99 178 80 166 74 170Z"/>
+  <path fill="url(#fox-orange)" d="M145 146Q164 153 184 134L205 144Q193 180 159 179Z"/>
+  <g transform="rotate(25 201 131)">
+    <path fill="url(#fox-paw)" d="M181 132C180 127 175 119 180 115Q184 111 189 117C185 100 200 98 201 111C204 96 219 103 214 118C224 105 230 117 222 130Q219 153 201 154Q183 155 181 132Z"/>
+    <g fill="url(#fox-pad)">
+      <path d="M192 133C192 122 206 121 209 131C220 138 208 145 202 142C193 147 183 141 192 133Z"/>
+      <ellipse cx="185" cy="122" rx="3.2" ry="4.6" transform="rotate(-30 185 122)"/>
+      <ellipse cx="195" cy="114" rx="3.5" ry="5"/>
+      <ellipse cx="207" cy="114" rx="3.6" ry="5"/>
+      <ellipse cx="218" cy="123" rx="3" ry="4.5" transform="rotate(30 218 123)"/>
+    </g>
+  </g>
+  <path d="M106 143Q99 157 92 178Q93 183 99 181C116 174 127 169 125 151Z" fill="url(#fox-blue)"/>
+  <path d="M91 135C81 156 115 156 136 173C141 177 168 144 165 133Z" fill="#81370d" opacity=".28"/>
+  <path d="M92 129C81 149 118 154 136 169C143 176 174 133 164 126Z" fill="url(#fox-blue)"/>
+  <path d="M119 153Q130 156 136 161Q142 158 146 152" fill="none" stroke="#aff6ff" stroke-width="3" stroke-linecap="round"/>
+  <g transform="rotate(-8 125 90)">
+    <path fill="url(#fox-orange)" d="M48 82C38 67 39 24 45 14C49 6 60 10 75 20Q90 29 101 42L77 77Z"/>
+    <path fill="url(#fox-ear)" d="M57 72C51 64 48 27 53 24Q62 22 89 47L66 74Z"/>
+    <path fill="url(#fox-orange)" d="M147 40C164 23 191 12 197 20C205 30 200 63 194 79L165 68Z"/>
+    <path fill="url(#fox-ear)" d="M159 47Q177 30 186 31C192 32 191 52 184 65Z"/>
+    <path fill="url(#fox-orange)" d="M55 84Q63 48 99 38Q89 24 111 32Q107 21 120 27L137 35C165 33 189 56 194 80Q197 91 207 91C213 92 211 99 204 104Q217 104 205 117C175 150 96 154 56 124Q35 107 46 106C35 94 39 92 45 92Q53 93 55 84Z"/>
+    <path fill="#fff5af" opacity=".69" d="M72 64Q85 43 111 42Q87 49 72 64M60 30Q52 24 51 43Q46 11 60 30Z"/>
+    <path fill="url(#fox-cream)" d="M48 107C53 82 78 83 105 97C118 104 124 95 140 95C154 95 164 103 173 95C188 82 201 87 206 102Q203 106 199 107Q213 103 205 117C175 150 96 154 56 124Q42 114 42 108Q42 106 48 107Z"/>
+    <ellipse cx="83" cy="105" rx="19" ry="12" fill="url(#fox-blush)"/>
+    <ellipse cx="186" cy="104" rx="15" ry="11" fill="url(#fox-blush)"/>
+    <path d="M88 64Q94 58 101 60M164 58Q169 55 175 59" fill="none" stroke="#ae481a" stroke-linecap="round" stroke-width="4.5"/>
+    <g class="fox-eyes">
+      <ellipse cx="104" cy="84" rx="12.8" ry="15" fill="#fff9e7"/>
+      <ellipse cx="169" cy="83" rx="11.7" ry="14.2" fill="#fff9e7"/>
+      <ellipse cx="105" cy="83" rx="12.1" ry="14.1" fill="url(#fox-ink)"/>
+      <ellipse cx="170" cy="82" rx="11.2" ry="13.3" fill="url(#fox-ink)"/>
+      <g fill="white">
+        <circle cx="108" cy="77" r="4.6"/><circle cx="100" cy="86" r="2.1"/>
+        <circle cx="173" cy="76" r="4.3"/><circle cx="165" cy="85" r="1.9"/>
+      </g>
+    </g>
+    <path fill="#622029" d="M118 111Q133 116 140 108Q149 115 160 109C159 121 152 132 140 132Q125 132 118 111Z"/>
+    <path fill="#ff7270" d="M128 126Q137 116 153 126Q140 138 128 126Z"/>
+    <path fill="none" stroke="#622029" stroke-width="3.7" stroke-linecap="round" d="M116 108Q127 117 140 108Q150 116 162 107M140 108V103"/>
+    <path fill="url(#fox-ink)" d="M130 99C128 90 152 90 151 98Q148 106 140 106Q135 106 130 99Z"/>
+    <ellipse cx="137" cy="96" rx="4.3" ry="1.9" fill="#fff" opacity=".79"/>
+  </g>
+</svg></div>
+   <div id="basket" aria-hidden="true">
+    <svg viewBox="0 0 260 197"><use href="#wicker"/></svg>
+    <strong id="amount">?</strong>
+   </div>
+ </div>
+ <div id="answers" role="group" aria-label="树上有几个苹果？"></div>
+</main>
+<div id="message" hidden role="status"></div>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const orchard = $('orchard'), fruit = $('fruit'), answers = $('answers')
+
+function shuffled(items) {
+  const a = [...items]
+  for(let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[a[i],a[j]] = [a[j],a[i]]
+  }
+  return a
+}
+
+// Keep the same set of fruit and its count labels when the iPad turns.
+function arrange() {
+  const n = fruit.childElementCount
+  if (!n) return
+  const w = fruit.clientWidth, h = fruit.clientHeight
+  const wide = w / h > 2.17
+  const layout = [[],[1],[2],[1,2],[2,2],[3,2],[3,3],[2,3,2],[3,2,3],[3,3,3],[3,4,3]]
+  if (wide) layout.splice(7,4,[3,4],[4,4],[4,5],[5,5])
+  if (w/h > 2.9) layout[3]=[3]
+  const rows = layout[n]
+  const cols = Math.max(...rows)
+  const dia = Math.min(w * Math.min(.31, .705 / cols), h * [.535,.314,.222][rows.length-1])
+  fruit.style.setProperty('--diameter',dia+'px')
+  let i = 0
+  rows.forEach((length,row) => {
+    const gap = Math.min(.765/length,.36)
+    const y = rows.length === 1 ? .49 : rows.length === 2 ? [.303,.654][row] : [.247,.498,.752][row]
+    for (let c=0; c<length; c++) {
+      const el=fruit.children[i++]
+      const tilt = Number(el.dataset.tilt)
+      const x=.5+(c-(length-1)/2)*gap
+      const yy=y+(rows.length===1 && length>1 ? (c%2?.088:-.067) : (c%2 ? .007 : -.007)+tilt*.011)
+      el.style.left=(x*100)+'%'
+      el.style.top=(yy*100)+'%'
+    }
+  })
+}
+const observer = new ResizeObserver(arrange)
+observer.observe(fruit)
+
+function begin(api) {
+  const level=api.level
+  const pool=[ [1,2,3], [1,2,3,4,5,6], [3,4,5,6,7,8,9,10] ][level]
+  // Distinct quantities in a round. Save the largest for the last tree.
+  const target=[3,5,7][level]
+  const maximum=pool.pop()
+  const questions=level===0 ? shuffled([1,2,3]) : [...shuffled(pool).slice(0,target-1),maximum]
+  if (questions[0]===1) [questions[0],questions[1]]=[questions[1],questions[0]]
+  const still=!api.motion()||matchMedia('(prefers-reduced-motion: reduce)').matches
+  document.body.classList.toggle('still',still)
+  let round=0, counted=0, locked=false, paused=false, guided=false, attempts=0
+  let timer=0, remaining=0, deadline=0
+  function schedule(ms) {
+    remaining=ms
+    if(paused)return
+    deadline=performance.now()+ms
+    timer=setTimeout(()=>{
+      timer=0
+      remaining=0
+      if(round===target) api.win('每棵树都数对啦！')
+      else next()
+    },ms)
+  }
+  api.onPause(hidden=>{
+    paused=hidden
+    document.body.classList.toggle('paused',hidden)
+    if(hidden){
+      if(timer){
+        clearTimeout(timer)
+        timer=0
+        remaining=Math.max(1,deadline-performance.now())
+      }
+    }else if(remaining&&!timer) schedule(remaining)
+  })
+  function highlight() {
+    orchard.querySelectorAll('.guided').forEach(el=>el.classList.remove('guided'))
+    if(!guided||locked)return
+    const apple=fruit.querySelector('[aria-pressed="false"]')
+    const n=questions[round]
+    const el=apple||answers.querySelector('[data-value="'+n+'"]')
+    el.classList.add('guided')
+    api.say(apple?'点一点发光的苹果吧！':'数完啦，找一找数字 '+n+'。')
+  }
+  api.hint(()=>{
+    if (locked||paused)return
+    guided=true
+    highlight()
+  })
+  function burst(origin,num) {
+    if(still)return
+    const box=origin.getBoundingClientRect()
+    const base=orchard.getBoundingClientRect()
+    for(let i=0;i<num;i++){
+      const star=document.createElement('i')
+      star.className='spark'
+      const angle=(i+.2)*Math.PI*2/num
+      star.style.left=(box.left+box.width/2-base.left)+'px'
+      star.style.top=(box.top+box.height/2-base.top)+'px'
+      star.style.setProperty('--x',Math.cos(angle)*box.width*.81+'px')
+      star.style.setProperty('--y',(Math.sin(angle)-.36)*box.height*.93+'px')
+      star.onanimationend=star.onanimationcancel=()=>star.remove()
+      orchard.append(star)
+    }
+  }
+  function countOne(button) {
+    if(locked||paused)return
+    if (button.getAttribute('aria-pressed')==='true') {
+      api.say('这个苹果数过啦。')
+      return
+    }
+    counted++
+    button.classList.remove('new','guided')
+    button.setAttribute('aria-pressed','true')
+    button.setAttribute('aria-label','第'+counted+'个苹果，已数过')
+    const number=button.querySelector('b')
+    number.textContent=counted
+    if(counted===10)number.classList.add('double')
+    $('amount').textContent=counted
+    $('basket').classList.remove('bump')
+    void $('basket').offsetWidth
+    $('basket').classList.add('bump')
+    burst(button,5)
+    api.pop()
+    api.say(counted===questions[round]?'数完啦，选一选下面的数字！':'还有苹果没数到哦！')
+    highlight()
+  }
+  function answer(button) {
+    if (locked||paused)return
+    const n=questions[round]
+    answers.querySelectorAll('.try').forEach(el=>el.classList.remove('try'))
+    if (Number(button.dataset.value)!==n) {
+      attempts++
+      void button.offsetWidth
+      button.classList.add('try')
+      api.say(counted===n?'看看篮子上的数字。':'再数一数，点过的不用再点啦。')
+      if (attempts>=2) guided=true
+      highlight()
+      return
+    }
+    locked=true
+    highlight()
+    round++
+    api.progress(round,target)
+    api.pop()
+    button.classList.add('yes')
+    $('amount').textContent=n
+    orchard.classList.add('jump')
+    burst(button,9)
+    api.say('答对啦！有 '+n+' 个苹果。')
+    schedule(still?630:930)
+  }
+  function next() {
+    const n=questions[round]
+    counted=attempts=0
+    locked=guided=false
+    orchard.classList.remove('jump')
+    orchard.querySelectorAll('.spark').forEach(s=>s.remove())
+    $('amount').textContent='?'
+    fruit.replaceChildren()
+    answers.replaceChildren()
+    for(let i=0;i<n;i++){
+      const b=document.createElement('button')
+      b.className='apple new'
+      b.setAttribute('aria-label','苹果，还没数')
+      b.setAttribute('aria-pressed','false')
+      b.dataset.tilt=String(Math.random()*2-1)
+      b.style.setProperty('--tip',b.dataset.tilt*11+'deg')
+      b.style.setProperty('--delay',Math.min(22*i,160)+'ms')
+      b.innerHTML='<span class="whole"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#red"/></svg><b></b></span>'
+      b.onclick=()=>countOne(b)
+      fruit.append(b)
+    }
+    arrange()
+    const width=[3,3,4][level]
+    const distractors=shuffled(Array.from({length:maximum},(_,i)=>i+1)
+      .filter(v=>v!==n&&Math.abs(v-n)<=width)).slice(0,width-1)
+    const values=level===0?[1,2,3]:shuffled([n,...distractors])
+    for(const value of values) {
+      const b=document.createElement('button')
+      b.className='choice'
+      b.dataset.value=String(value)
+      b.textContent=value
+      b.onclick=()=>answer(b)
+      answers.append(b)
+    }
+    orchard.dataset.round=round+1
+    api.progress(round,target)
+    api.say('树上有几个苹果？')
+  }
+  next()
+  return ()=>clearTimeout(timer)
+}
+
+if(window.islandGame){
+  window.islandGame.start(begin)
+}else{
+  // Preview the same game directly without granting access to the lobby or its saves.
+  document.body.classList.add('solo')
+  $('toolbar').hidden=$('message').hidden=false
+  let level=0,dispose=()=>{},paused=()=>{}
+  const play=()=>{
+    dispose()
+    $('level').textContent=['简单','普通','挑战'][level]
+    dispose=begin({
+      level, motion:()=>true,
+      onPause(fn){paused=fn;fn(document.hidden)},
+      pop(){},progress(n,total){$('progress').textContent=n+' / '+total},
+      hint(fn){$('hint').onclick=fn},say(text){$('message').textContent=text},
+      win(text){$('message').textContent=text+' 点重玩再来一次。'}
+    })
+  }
+  document.addEventListener('visibilitychange',()=>paused(document.hidden))
+  $('level').onclick=()=>{level=(level+1)%3;play()}
+  $('reset').onclick=play
+  play()
+}
+</script>
+</body>
+</html>
