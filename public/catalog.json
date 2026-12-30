@@ -1,4 +1,16 @@
 {
   "schema": 1,
-  "games": []
+  "games": [
+    {
+      "id": "count-apples",
+      "name": "数苹果",
+      "area": "castle",
+      "version": "1.0.0",
+      "rule": "树上有几个苹果？点一下苹果，给它标上数字。数完后，选出下面的答案吧！",
+      "enabled": true,
+      "cover": "apple.png",
+      "voice": "intro.mp3",
+      "winVoice": "win.mp3"
+    }
+  ]
 }
